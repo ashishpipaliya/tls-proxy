@@ -88,3 +88,34 @@ func TestRecoversFromDeadConnection(t *testing.T) {
 		time.Sleep(time.Second)
 	}
 }
+
+// A quiet connection, and one whose server is slow to answer but still acknowledges, are left alone.
+func TestKeepsQuietAndSlowConnections(t *testing.T) {
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	go func() {
+		c, err := ln.Accept()
+		if err != nil {
+			return
+		}
+		defer c.Close()
+		buf := make([]byte, 1)
+		c.Read(buf)
+		time.Sleep(deadConnTimeout + 3*time.Second)
+		c.Write(buf)
+	}()
+	d := newDialer()
+	c, err := d.Dial("tcp", ln.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer c.Close()
+	time.Sleep(3 * time.Second)
+	c.Write([]byte("x"))
+	if _, err := c.Read(make([]byte, 1)); err != nil {
+		t.Fatalf("slow answer lost: %v", err)
+	}
+}

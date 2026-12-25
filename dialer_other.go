@@ -2,7 +2,7 @@
 
 package main
 
-import "time"
+import "syscall"
 
-// Only Linux (where this runs in production) has TCP_USER_TIMEOUT; elsewhere idle probes alone apply.
-func setUserTimeout(uintptr, time.Duration) error { return nil }
+// Only for Linux, where this runs in production.
+func closeWhenDead(syscall.RawConn) {}
