@@ -16,7 +16,7 @@ RUN go mod download
 COPY . .
 
 # Build the application
-RUN CGO_ENABLED=0 GOOS=linux go build -v -o tls-bypass main.go
+RUN CGO_ENABLED=0 GOOS=linux go build -v -o tls-bypass .
 
 # Final stage
 FROM alpine:latest

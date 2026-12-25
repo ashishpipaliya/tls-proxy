@@ -105,6 +105,7 @@ func getOrCreateClient(profileName string, proxy string) (tls_client.HttpClient,
 		tls_client.WithClientProfile(selectedProfile),
 		tls_client.WithCookieJar(jar),
 		tls_client.WithNotFollowRedirects(),
+		tls_client.WithDialer(newDialer()),
 	}
 
 	if proxy != "" {
